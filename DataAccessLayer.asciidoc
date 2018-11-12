@@ -1,0 +1,63 @@
+public class DataAccessLayer
+{
+    SqlConnection Con;
+    SqlCommand Cmd;
+    SqlDataAdapter Adap;
+    DataTable TblCommon;
+    public static int RECORDCOUNT;
+
+    public DataAccessLayer()
+    {
+        Con = new SqlConnection(ConfigurationManager.AppSettings["MyConnString"].ToString());
+    }
+ //Get GetHourlyProductivity  
+    public DataTable GetHourlyProductivityByAgentID(DateTime fromDate, DateTime ToDate,string AgentCode)
+    {
+        Adap = new SqlDataAdapter("GetHourlyProductivityByAgentCode_SP", Con);
+        Adap.SelectCommand.CommandType = CommandType.StoredProcedure;
+        Adap.SelectCommand.Parameters.AddWithValue("@dDate", fromDate);
+        Adap.SelectCommand.Parameters.AddWithValue("@ToDate", ToDate);
+        Adap.SelectCommand.Parameters.AddWithValue("@AgentCode", AgentCode);
+        TblCommon = new DataTable();
+        Adap.Fill(TblCommon);
+        return TblCommon;
+    }
+
+ //insert ticket info in tblOCEMaster
+    public int InsertOCEMasterInfo(string hours, string AgentID, string OMOrderNo, string QueueNname, string OrderReceivedDate, string Status,
+        string SubStatus, string RepNotes, string CUID, string QueueType, string QAName, string ProjectName)
+    {
+        string strmsg = string.Empty;
+        int status = 0;
+        try
+        {
+            Cmd = new SqlCommand("InsertOCEMasterInfo_Sp", Con);
+            Cmd.CommandType = CommandType.StoredProcedure;
+            Cmd.Parameters.AddWithValue("@Hours", hours);
+            Cmd.Parameters.AddWithValue("@AgentID", AgentID);
+            Cmd.Parameters.AddWithValue("@OMOrderNo", OMOrderNo);
+            Cmd.Parameters.AddWithValue("@QueueNname", QueueNname);
+            Cmd.Parameters.AddWithValue("@Status", Status);
+            Cmd.Parameters.AddWithValue("@SubStatus", SubStatus);
+            Cmd.Parameters.AddWithValue("@RepNotes", RepNotes);
+            Cmd.Parameters.AddWithValue("@CUID", CUID);
+            Cmd.Parameters.AddWithValue("@QueueType", QueueType);
+            Cmd.Parameters.AddWithValue("@QAName", QAName);
+            Cmd.Parameters.AddWithValue("@ProjectName", ProjectName);
+            Cmd.Parameters.AddWithValue("@OrderReceivedDate", Convert.ToDateTime(OrderReceivedDate));
+            if (Con.State == ConnectionState.Closed)
+                Con.Open();
+            status = Cmd.ExecuteNonQuery();
+        }
+        catch (Exception ex)
+        {
+            strmsg = ex.Message;
+        }
+        finally
+        {
+            Con.Close();
+        }
+        return status;
+    }
+
+}
