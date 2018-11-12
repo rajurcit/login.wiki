@@ -1,1 +1,3 @@
-Welcome to the login wiki!
+ <appSettings>
+		<add key="MyConnString" value="Data Source=www.omnionline.com;Initial Catalog=ATTIND;User ID=sa;pwd=sysad@231;Connect Timeout=180;"/>
+	</appSettings>
